@@ -172,11 +172,15 @@ export function activate(context: vscode.ExtensionContext) {
 							resolve()
 							return
 						}
-						else if (res !== 0)
-							throw res
+						else if (res !== 0) {
+							resolve()
+							vscode.window.showErrorMessage(`PDF Export Failed! (${res})`)
+						}
+						else {
+							resolve()
+							vscode.window.showInformationMessage(`Successfully exported ${doubleSided ? 'Double-Sided' : 'Single-Sided'} PDF`)
+						}
 
-						resolve()
-						vscode.window.showInformationMessage(`Successfully exported ${doubleSided ? 'Double-Sided' : 'Single-Sided'} PDF`)
 					} catch (error) {
 						vscode.window.showErrorMessage(String(error))
 						resolve()
