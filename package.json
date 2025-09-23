@@ -62,15 +62,13 @@
     "manual-print-double": "npm run out/render.js --manual-test --book"
   },
   "dependencies": {
-    "@puppeteer/browsers": "^2.10.10",
     "mime": "^3.0.0",
-    "selenium-webdriver": "^4.17.0"
+    "puppeteer": "^24.22.0"
   },
   "devDependencies": {
     "@types/mime": "^3.0.4",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
-    "@types/selenium-webdriver": "^4.1.21",
     "@types/vscode": "^1.104.0",
     "@typescript-eslint/eslint-plugin": "^8.42.0",
     "@typescript-eslint/parser": "^8.42.0",
