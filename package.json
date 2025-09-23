@@ -1,9 +1,14 @@
 {
   "name": "deifa",
-  "publisher": "KhanKudo",
+  "version": "0.0.1",
   "displayName": "deifa",
   "description": "Modern Documentation Environment (LaTex alternative based on HTML)",
-  "version": "0.0.1",
+  "publisher": "KhanKudo",
+  "author": {
+    "email": "luka@milenkovic.cloud",
+    "name": "Luka Milenkovic",
+    "url": "https://www.milenkovic.cloud"
+  },
   "engines": {
     "vscode": "^1.78.0"
   },
@@ -15,29 +20,63 @@
   "contributes": {
     "commands": [
       {
-        "command": "deifa.helloWorld",
+        "command": "extension.deifa.start",
         "category": "deifa",
-        "title": "Hello World (X)"
+        "title": "Open Documentation Environment"
+      },
+      {
+        "command": "extension.deifa.print-single",
+        "category": "deifa",
+        "title": "Compile Document to single-sided PDF"
+      },
+      {
+        "command": "extension.deifa.print-double",
+        "category": "deifa",
+        "title": "Compile Document to double-sided PDF"
+      },
+      {
+        "command": "extension.deifa.manual-single",
+        "category": "deifa",
+        "title": "Debug Document Compiler in Manual Mode"
+      },
+      {
+        "command": "extension.deifa.manual-double",
+        "category": "deifa",
+        "title": "Debug Document Compiler in Manual Mode"
       }
     ]
   },
+  "extensionDependencies": [
+    "ritwickdey.LiveServer"
+  ],
   "scripts": {
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "print-single": "npm run out/render.js",
+    "print-double": "npm run out/render.js --book",
+    "manual-print-single": "npm run out/render.js --manual-test",
+    "manual-print-double": "npm run out/render.js --manual-test --book"
+  },
+  "dependencies": {
+    "@puppeteer/browsers": "^2.10.10",
+    "mime": "^3.0.0",
+    "selenium-webdriver": "^4.17.0"
   },
   "devDependencies": {
-    "@types/vscode": "^1.104.0",
+    "@types/mime": "^3.0.4",
     "@types/mocha": "^10.0.10",
     "@types/node": "22.x",
+    "@types/selenium-webdriver": "^4.1.21",
+    "@types/vscode": "^1.104.0",
     "@typescript-eslint/eslint-plugin": "^8.42.0",
     "@typescript-eslint/parser": "^8.42.0",
-    "eslint": "^9.34.0",
-    "typescript": "^5.9.2",
     "@vscode/test-cli": "^0.0.11",
-    "@vscode/test-electron": "^2.5.2"
+    "@vscode/test-electron": "^2.5.2",
+    "eslint": "^9.34.0",
+    "typescript": "^5.9.2"
   }
 }

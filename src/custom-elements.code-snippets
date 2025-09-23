@@ -1,0 +1,146 @@
+{
+	"Split Page": {
+		"scope": "html",
+		"prefix": ["page-split", "split-page", "break-page", "page-break"],
+		"body": [
+			"</page>\n\n<page>$0"
+		],
+		"description": "Split a page element in two at the cursor position."
+	},
+	"Page Element": {
+		"scope": "html",
+		"prefix": "page",
+		"body": [
+			"<page>\n\t$0\n</page>"
+		],
+		"description": "Create a page element."
+	},
+	"Reference Element": {
+		"scope": "html",
+		"prefix": "ref",
+		"body": [
+			"<ref>$0</ref>"
+		],
+		"description": "Create a reference element."
+	},
+	"Include Tag": {
+		"scope": "html",
+		"prefix": "include",
+		"body": [
+			"<include src=\"$1\"></include>$0"
+		],
+		"description": "Create an include element."
+	},
+	"Figure Element": {
+		"scope": "html",
+		"prefix": "figure",
+		"body": [
+			"<figure src=\"$1\">$0</figure>"
+		],
+		"description": "Create a figure element."
+	},
+	"Table of Contents Element": {
+		"scope": "html",
+		"prefix": ["toc", "table-of-contents"],
+		"body": [
+			"<table-of-contents show-depth=\"$1\">\n\t<header>$2</header>\n\t<footer>$3</footer>\n</table-of-contents>$0"
+		],
+		"description": "Create a table of contents element."
+	},
+	"Figure List Element": {
+		"scope": "html",
+		"prefix": "figure-list",
+		"body": [
+			"<figure-list>\n\t<header>$1</header>\n\t<footer>$2</footer>\n</figure-list>$0"
+		],
+		"description": "Create a figure list element."
+	},
+	"Bold-Italic Tag": {
+		"scope": "html",
+		"prefix": ["bi", "bold-italic", "bolditalic"],
+		"body": [
+			"<bi>$0</bi>"
+		],
+		"description": "Create a bold-italic tag, equivalent to <b><i>$0</i></b>."
+	},
+	"Math Tag": {
+		"scope": "html",
+		"prefix": "math",
+		"body": [
+			"<math>$0</math>"
+		],
+		"description": "Create an inline math tag, interpreted by KaTeX."
+	},
+	"Defaults Element": {
+		"scope": "html",
+		"prefix": "defaults",
+		"body": [
+			"<defaults>\n\t<header>$1</header>\n\t<footer>$2</footer>\n\t<figcaption>$3</figcaption>\n</defaults>$0"
+		],
+		"description": "Create a defaults element."
+	},
+	"Cite Tag": {
+		"scope": "html",
+		"prefix": "cite",
+		"body": [
+			"<cite>$0</cite>"
+		],
+		"description": "Create a cite tag, used for citation of a reference."
+	},
+	"Cite Page Tag": {
+		"scope": "html",
+		"prefix": "cite:page",
+		"body": [
+			"<cite page=\"$1\">$0</cite>"
+		],
+		"description": "Create a cite tag with a page number, used for citation of a reference."
+	},
+	"Cite Book": {
+		"scope": "html",
+		"prefix": "cite-book",
+		"body": [// Author initials. Last name, Book Title, City (and state if in US), Country: Publisher, Year.
+			"<cite-def book>\n\t<id>$1</id>\n\t<initials>$2</initials>\n\t<last-name>$3</last-name>\n\t<title>$4</title>\n\t<city>$5</city>\n\t<country>$6</country>\n\t<publisher>$7</publisher>\n\t<year>$8</year>\n</cite-def>$0"
+		],
+		"description": "A cite tag, with the book-specific parameters pre-selected"
+	},
+	"Cite Journal": {
+		"scope": "html",
+		"prefix": "cite-journal",
+		"body": [// Author initials. Last name, “Article title,” Journal Name, vol. Volume, no. Number, pp. Page range, Month Year, DOI.
+			"<cite-def journal>\n\t<id>$1</id>\n\t<initials>$2</initials>\n\t<last-name>$3</last-name>\n\t<title>$4</title>\n\t<journal>$5</journal>\n\t<volume>$6</volume>\n\t<number>$7</number>\n\t<pages>$8</pages>\n\t<month>$9</month>\n\t<year>$10</year>\n\t<doi>$11</doi>\n</cite-def>$0"
+		],
+		"description": "A cite tag, with the journal-specific parameters pre-selected"
+	},
+	"Cite Website": {
+		"scope": "html",
+		"prefix": "cite-website",
+		"body": [// Author initials. Last name. “Page title.” Website Name. URL (accessed Month Day, Year).
+			"<cite-def website>\n\t<id>$1</id>\n\t<name>$2</name>\n\t<url>$3</url>\n\t<access-day>$4</access-day>\n\t<access-month>$5</access-month>\n\t<access-year>$6</access-year>\n</cite-def>$0"
+		],
+		"description": "A cite tag, with the website-specific parameters pre-selected"
+	},
+	"Cite Datasheet": {
+		"scope": "html",
+		"prefix": "cite-datasheet",
+		"body": [// Company Name. “Title of datasheet”, Edition, Month Year.
+			"<cite-def datasheet>\n\t<id>$1</id>\n\t<company>$2</company>\n\t<title>$3</title>\n\t<edition>$4</edition>\n\t<month>$5</month>\n\t<year>$6</year>\n</cite-def>$0"
+		],
+		"description": "A cite tag, with the datasheet-specific parameters pre-selected"
+	},
+	"Cite Manual": {
+		"scope": "html",
+		"prefix": "cite-manual",
+		"body": [// Author initials. Last name. “Title of manual”, Edition, Company or Institution, Month Year.
+			"<cite-def manual>\n\t<id>$1</id>\n\t<initials>$2</initials>\n\t<last-name>$3</last-name>\n\t<title>$4</title>\n\t<edition>$5</edition>\n\t<company>$6</company>\n\t<month>$7</month>\n\t<year>$8</year>\n</cite-def>$0"
+		],
+		"description": "A cite tag, with the manual-specific parameters pre-selected"
+	},
+	"Citations List": {
+		"scope": "html",
+		"prefix": ["cite-list", "citations-list"],
+		"body": [
+			"<citations-list>\n\t<header>$1</header>\n\t<footer>$2</footer>\n</citations-list>$0"
+		],
+		"description": "A citations list element."
+	},
+}

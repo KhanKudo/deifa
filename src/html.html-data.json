@@ -1,0 +1,141 @@
+{
+    "version": 1.1,
+    "tags": [
+        {
+            "name": "page",
+            "description": "A page element. Any content outside of <page> elements is strictly forbidden.",
+            "attributes": []
+        },
+        {
+            "name": "h1",
+            "description": "A level 1 heading. Add attribute 'skip' to treat as normal <h1>",
+            "attributes": [
+                {
+                    "name": "skip",
+                    "description": "Skip the automatic generation of the table of contents"
+                }
+            ]
+        },
+        {
+            "name": "h2",
+            "description": "A level 2 heading. Add attribute 'skip' to treat as normal <h2>",
+            "attributes": [
+                {
+                    "name": "skip",
+                    "description": "Skip the automatic generation of the table of contents"
+                }
+            ]
+        },
+        {
+            "name": "h3",
+            "description": "A level 3 heading. Add attribute 'skip' to treat as normal <h3>",
+            "attributes": [
+                {
+                    "name": "skip",
+                    "description": "Skip the automatic generation of the table of contents"
+                }
+            ]
+        },
+        {
+            "name": "h4",
+            "description": "A level 4 heading. Add attribute 'skip' to treat as normal <h4>",
+            "attributes": [
+                {
+                    "name": "skip",
+                    "description": "Skip the automatic generation of the table of contents"
+                }
+            ]
+        },
+        {
+            "name": "h5",
+            "description": "A level 5 heading. Add attribute 'skip' to treat as normal <h5>",
+            "attributes": [
+                {
+                    "name": "skip",
+                    "description": "Skip the automatic generation of the table of contents"
+                }
+            ]
+        },
+        {
+            "name": "h6",
+            "description": "A level 6 heading. Add attribute 'skip' to treat as normal <h6>",
+            "attributes": [
+                {
+                    "name": "skip",
+                    "description": "Skip the automatic generation of the table of contents"
+                }
+            ]
+        },
+        {
+            "name": "p",
+            "description": "A paragraph. All text should be inside a paragraph tag.",
+            "attributes": []
+        },
+        {
+            "name": "insert",
+            "description": "An insert element. This is used to replace the element with various dynamic information, such as page number",
+            "attributes": [
+                {
+                    "name": "page-number",
+                    "description": "Insert the current page number"
+                }
+            ]
+        },
+        {
+            "name": "include",
+            "description": "An include element. This is used to include the contents of another html file",
+            "attributes": [
+                {
+                    "name": "src",
+                    "description": "A relative or an absolute path to another html file"
+                }
+            ]
+        },
+        {
+            "name": "ref",
+            "description": "A reference element. It copies the content of an element with the attribute ref=\"{refTag.textContent.trim()}\". Intended for headings, will work on all elements."
+        },
+        {
+            "name": "table-of-contents"
+        },
+        {
+            "name": "defaults"
+        },
+        {
+            "name": "figure",
+            "description": "A figure element. A custom image element with counting references"
+        },
+        {
+            "name": "figcaption",
+            "description": "A figure caption definition, must be inside the <defaults> tag."
+        },
+        {
+            "name": "figure-list"
+        },
+        {
+            "name": "code"
+        },
+        {
+            "name": "header"
+        },
+        {
+            "name": "footer"
+        },
+        {
+            "name": "math"
+        },
+        {
+            "name": "cite"
+        },
+        {
+            "name": "cite-def"
+        },
+        {
+            "name": "citations-list"
+        },
+        {
+            "name": "bi",
+            "description": "A bold-italic tag, equivalent to <b><i>$0</i></b>."
+        }
+    ]
+}
