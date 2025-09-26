@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { openBrowserPreview, renderPDF } from './render';
+import { basename } from 'path';
 
 async function fsExists(uri: vscode.Uri): Promise<boolean> {
 	return vscode.workspace.fs.stat(uri).then(() => true, () => false)
@@ -9,11 +10,11 @@ function getWorkspaceUri(): vscode.Uri | null {
 	const workspaceUri = vscode.workspace.workspaceFolders?.[0]?.uri
 
 	if (!workspaceUri) {
-		vscode.window.showErrorMessage('Cannot start Document Environment Session because no workspace folder is currently open. Open a Folder and try again.')
+		vscode.window.showErrorMessage('Cannot start Documentation Environment Session because no workspace folder is currently open. Open a Folder and try again.')
 		return null
 	}
 	else if (vscode.workspace.workspaceFolders!.length > 1) {
-		vscode.window.showErrorMessage('Cannot start Document Environment Session because multiple workspace folders are currently open. Open only one folder and try again.')
+		vscode.window.showErrorMessage('Cannot start Documentation Environment Session because multiple workspace folders are currently open. Open only one folder and try again.')
 		return null
 	}
 	else
@@ -26,6 +27,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 		if (!workspaceUri)
 			return { workspaceUri: null, settings: null, extensions: null }
+
+		statusItem.show()
 
 		const settingsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/settings.json')
 		const extensionsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/extensions.json')
@@ -67,7 +70,8 @@ export function activate(context: vscode.ExtensionContext) {
 				"streetsidesoftware.code-spell-checker-austrian-german",
 				"streetsidesoftware.code-spell-checker-scientific-terms",
 				"aaron-bond.better-comments",
-				"christian-kohler.path-intellisense"
+				"christian-kohler.path-intellisense",
+				"tomoki1207.pdf"
 			]
 		}
 
@@ -115,7 +119,41 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	}
 
+	const statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 1)
+
+	let deifaExporting: boolean = false
+	let deifaRunning: boolean
+
+	function deifaStatus(running: boolean): void {
+		if (running === deifaRunning)
+			return
+
+		deifaRunning = running
+
+		if (running) {
+			statusItem.command = 'extension.deifa.export-both-pdf'
+			statusItem.name = 'Deifa PDF Export'
+			statusItem.text = '$(file-pdf) Export PDF'
+			statusItem.tooltip = 'Compiles the Document to PDF ($(file) & $(book))'
+		}
+		else {
+			statusItem.command = 'extension.deifa.start'
+			statusItem.name = 'Deifa Documentation Env'
+			statusItem.text = '$(book) Start Deifa'
+			statusItem.tooltip = 'Starts and opens the Deifa Documentation Environment'
+		}
+	}
+
+	deifaStatus(false)
+
+	if (getWorkspaceUri() !== null) {
+		vscode.workspace.fs.stat(vscode.Uri.joinPath(getWorkspaceUri()!, '.deifa')).then(() => statusItem.show(), () => null)
+	}
+
 	context.subscriptions.push(vscode.commands.registerCommand('extension.deifa.start', async () => {
+		if (deifaRunning)
+			return
+
 		const { workspaceUri, settings } = await setupDirectory()
 
 		if (!workspaceUri)
@@ -125,31 +163,43 @@ export function activate(context: vscode.ExtensionContext) {
 
 		const browser = await openBrowserPreview(`http://${settings['liveServer.settings.host'] ?? 'localhost'}:${settings['liveServer.settings.port']}/deifa/`)
 
-		browser.once('disconnected', () => vscode.commands.executeCommand('extension.liveServer.goOffline'))
+		deifaStatus(true)
+
+		browser.once('disconnected', () => {
+			deifaStatus(false)
+			vscode.commands.executeCommand('extension.liveServer.goOffline')
+		})
 	}))
 
-	async function exportPDF(doubleSided: boolean, manualPrint: boolean) {
+	async function exportPDF(doubleSided: boolean, manualPrint: boolean): Promise<vscode.Uri | null> {
+		if (deifaExporting) {
+			vscode.window.showWarningMessage('Deifa is already exporting a PDF, parallel exports are not supported!')
+			return null
+		}
+
 		const { workspaceUri } = await setupDirectory()
 
 		if (!workspaceUri)
-			return
+			return null
+
+		deifaExporting = true
 
 		if (!manualPrint) {
-			vscode.window.withProgress({
+			return vscode.window.withProgress({
 				title: `PDF Export (${doubleSided ? 'Double-Sided' : 'Single-Sided'})`,
 				cancellable: true,
 				location: vscode.ProgressLocation.Notification
 			}, (progress, token) => {
 				let firstCall = true
 				progress.report({ message: 'Starting Engine', increment: 0 })
-				return new Promise<void>(async resolve => {
+				return new Promise(async resolve => {
 					try {
 						const res = await renderPDF(workspaceUri.fsPath, doubleSided, manualPrint, (did, cancel) => {
 							if (firstCall) {
 								firstCall = false
 								token.onCancellationRequested(() => {
 									progress.report({ message: 'Cancelling' })
-									cancel()
+									cancel().finally(() => { deifaStatus(false) })
 								})
 							}
 
@@ -169,34 +219,65 @@ export function activate(context: vscode.ExtensionContext) {
 
 						if (res === -1) {
 							vscode.window.showInformationMessage(`PDF Export (${doubleSided ? 'Double-Sided' : 'Single-Sided'}) was cancelled!`)
-							resolve()
+							resolve(null)
 							return
 						}
-						else if (res !== 0) {
-							resolve()
+						else if ((typeof res === 'number' && res !== 0) || typeof res === 'object') {
+							resolve(null)
 							vscode.window.showErrorMessage(`PDF Export Failed! (${res})`)
 						}
-						else {
-							resolve()
+						else if (typeof res === 'string') {
+							resolve(vscode.Uri.file(res))
 							vscode.window.showInformationMessage(`Successfully exported ${doubleSided ? 'Double-Sided' : 'Single-Sided'} PDF`)
+						}
+						else {
+							resolve(null)
+							vscode.window.showErrorMessage(`PDF Export Failed with an invalid error-code! (${res})`)
 						}
 
 					} catch (error) {
 						vscode.window.showErrorMessage(String(error))
-						resolve()
+						resolve(null)
 					}
 				})
-			})
+			}).then(x => { deifaExporting = false; return x }, y => { deifaExporting = false; return y })
 
 		}
-		else
+		else {
 			return renderPDF(workspaceUri.fsPath, doubleSided, manualPrint)
+				.then(
+					() => { deifaExporting = false; return null },
+					() => { deifaExporting = false; return null }
+				)
+		}
 	}
 
 	context.subscriptions.push(vscode.commands.registerCommand('extension.deifa.print-single', () => exportPDF(false, false)))
 	context.subscriptions.push(vscode.commands.registerCommand('extension.deifa.print-double', () => exportPDF(true, false)))
 	context.subscriptions.push(vscode.commands.registerCommand('extension.deifa.manual-single', () => exportPDF(false, true)))
 	context.subscriptions.push(vscode.commands.registerCommand('extension.deifa.manual-double', () => exportPDF(true, true)))
+
+	context.subscriptions.push(vscode.commands.registerCommand('extension.deifa.export-both-pdf', async () => {
+		const single = await exportPDF(false, false)
+		let tempSingle: vscode.Uri | null = null
+		if (single) {
+			tempSingle = vscode.Uri.joinPath(context.extensionUri, basename(single.fsPath))
+			await vscode.workspace.fs.rename(single, tempSingle)
+		}
+		else
+			return
+
+
+		const double = await exportPDF(true, false)
+		if (double) {
+			await vscode.workspace.fs.rename(tempSingle, vscode.Uri.file(single.fsPath.slice(0, -4) + ' (Digital).pdf'))
+			await vscode.workspace.fs.rename(double, vscode.Uri.file(double.fsPath.slice(0, -4) + ' (Book).pdf'))
+
+			vscode.window.showInformationMessage(`Successfully exported PDF! (${basename(single.fsPath.slice(0, single.fsPath.lastIndexOf(' (')))})`)
+		}
+		else
+			return
+	}))
 }
 
 export function deactivate() {

@@ -15,7 +15,10 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "workspaceContains:.deifa",
+    "workspaceContains:main.html"
+  ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
@@ -23,6 +26,11 @@
         "command": "extension.deifa.start",
         "category": "deifa",
         "title": "Open Documentation Environment"
+      },
+      {
+        "command": "extension.deifa.export-both-pdf",
+        "category": "deifa",
+        "title": "Compile Document to PDF"
       },
       {
         "command": "extension.deifa.print-single",
@@ -37,12 +45,12 @@
       {
         "command": "extension.deifa.manual-single",
         "category": "deifa",
-        "title": "Debug Document Compiler in Manual Mode"
+        "title": "Debug Document Compiler in Single-Sided Manual Mode"
       },
       {
         "command": "extension.deifa.manual-double",
         "category": "deifa",
-        "title": "Debug Document Compiler in Manual Mode"
+        "title": "Debug Document Compiler in Double-Sided Manual Mode"
       }
     ]
   },

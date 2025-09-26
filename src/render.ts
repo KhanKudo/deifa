@@ -13,7 +13,6 @@ export async function openBrowserPreview(url: string): Promise<puppeteer.Browser
         enableExtensions: false,
         defaultViewport: null,
         args: [
-            '--kiosk',
             `--app=${url}`,
             '--disable-session-crashed-bubble',
             '--disable-infobars',
@@ -131,8 +130,12 @@ export async function renderPDF(rootDirPath: string, doubleSided: boolean = fals
         console.log('result:', result)
 
         if (manualPrint) {
-            console.log('manual test mode, use Ctrl+C to exit')
-            return cancelled ? -1 : 0
+            console.log('manual test mode, close browser to exit')
+            return new Promise((resolve) => {
+                browser.once('disconnected', () => {
+                    resolve(cancelled ? -1 : 0)
+                })
+            })
         }
 
         if (typeof result !== 'string')
@@ -172,7 +175,7 @@ export async function renderPDF(rootDirPath: string, doubleSided: boolean = fals
         server.closeAllConnections()
         await browser?.close()
 
-        return cancelled ? -1 : 0
+        return cancelled ? -1 : filePath
     } catch (error) {
         if (cancelled)
             return -1
@@ -184,6 +187,9 @@ export async function renderPDF(rootDirPath: string, doubleSided: boolean = fals
 
         await browser?.close()
 
-        return error
+        if (error instanceof Error)
+            return error
+        else
+            return new Error(String(error))
     }
 }
