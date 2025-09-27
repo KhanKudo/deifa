@@ -1690,6 +1690,7 @@ function handleTableOfContents() {
         lastDepth = Math.min(depth, showDepth)
 
         const span = document.createElement('span')
+        span.className = 'topic-nr'
         span.innerText = level.map((x, i) => {
             if (format[i] === 'a' || format[i] === 'A') {
                 return radixSplit(x, 26) // 26 => a-z

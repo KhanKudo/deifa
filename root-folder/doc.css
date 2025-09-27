@@ -121,6 +121,8 @@ figure img {
 
 hr {
     border: none;
+    background-color: #000;
+    height: 2px;
 }
 
 figure figcaption {
@@ -194,12 +196,7 @@ h6:not([skip]) {
     cursor: pointer;
 }
 
-h1:not([skip])>span:first-child,
-h2:not([skip])>span:first-child,
-h3:not([skip])>span:first-child,
-h4:not([skip])>span:first-child,
-h5:not([skip])>span:first-child,
-h6:not([skip])>span:first-child {
+span.topic-nr {
     margin-right: 4pt;
 }
 

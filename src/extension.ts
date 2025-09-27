@@ -140,7 +140,7 @@ export function activate(context: vscode.ExtensionContext) {
 			statusItem.command = 'extension.deifa.print-single'
 			statusItem.name = 'Deifa PDF Export'
 			statusItem.text = '$(file-pdf) Export PDF'
-			statusItem.tooltip = 'Compiles the Document to a Digital PDF $(output)'
+			statusItem.tooltip = 'Compiles the Document to a Digital PDF'
 		}
 		else {
 			statusItem.command = 'extension.deifa.start'
