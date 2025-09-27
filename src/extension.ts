@@ -32,9 +32,9 @@ export function activate(context: vscode.ExtensionContext) {
 
 		const settingsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/settings.json')
 		const extensionsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/extensions.json')
-		const htmlSnippetsSrcUri = vscode.Uri.joinPath(context.extensionUri, 'src/custom-elements.code-snippets')
+		const htmlSnippetsSrcUri = vscode.Uri.joinPath(context.extensionUri, 'template/custom-elements.code-snippets')
 		const htmlSnippetsDstUri = vscode.Uri.joinPath(workspaceUri, '.vscode/custom-elements.code-snippets')
-		const htmlDataSrcUri = vscode.Uri.joinPath(context.extensionUri, 'src/html.html-data.json')
+		const htmlDataSrcUri = vscode.Uri.joinPath(context.extensionUri, 'template/html.html-data.json')
 		const htmlDataDstUri = vscode.Uri.joinPath(workspaceUri, '.vscode/html.html-data.json')
 
 		const settings: any = {}
