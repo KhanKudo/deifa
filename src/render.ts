@@ -2,21 +2,67 @@ import * as fs from 'fs'
 import { Server } from 'http'
 import * as mime from 'mime'
 import path, { join } from 'path'
-import * as puppeteer from 'puppeteer'
+import * as puppeteer from 'puppeteer-core'
+import * as pb from '@puppeteer/browsers'
 import { handleHTML } from '../root-folder/service-worker'
 
+let installedBrowser: pb.InstalledBrowser | null = null
+
+export async function hasBrowser(pbCache: string): Promise<boolean> {
+    const list = await pb.getInstalledBrowsers({ cacheDir: pbCache })
+    const installed = list.find(b => b.browser === pb.Browser.CHROME)
+
+    if (installed) {
+        installedBrowser = installed
+        return true
+    }
+    else {
+        return false
+    }
+}
+
+export async function getBrowser(pbCache: string, progress: (downloadedBytes: number, totalBytes: number) => void): Promise<boolean | string> {
+    if (await hasBrowser(pbCache))
+        return true
+
+    console.log('Chrome not found, will install it...')
+    const platform = pb.detectBrowserPlatform()
+    if (!platform) {
+        console.error('pb.detectBrowserPlatform() returned null!')
+        return 'Could not detect the operating system!'
+    }
+    const buildId = await pb.resolveBuildId(pb.Browser.CHROME, platform, '140')
+
+    const installed = await pb.install({
+        browser: pb.Browser.CHROME,
+        cacheDir: pbCache,
+        buildId: buildId,
+        downloadProgressCallback: progress
+    })
+
+    console.log('Successfully installed Chrome Browser!')
+
+    installedBrowser = installed
+    return true
+}
+
 export async function openBrowserPreview(url: string): Promise<puppeteer.Browser> {
-    console.log(`Opening Chromium at (${url})`)
+    if (!installedBrowser)
+        throw new Error('Couldn\'t open Browser Preview, please run getBrowser() first!')
+
+    console.log(`Opening Chrome at (${url})`)
     const browser = await puppeteer.launch({
         headless: false,
         timeout: 300_000,
         enableExtensions: false,
         defaultViewport: null,
+        executablePath: installedBrowser.executablePath,
         args: [
             `--app=${url}`,
             '--disable-session-crashed-bubble',
             '--disable-infobars',
-        ]
+        ],
+        ignoreDefaultArgs: ['--enable-automation'],
     })
 
     // const page = (await browser.pages())?.[0] ?? await browser.newPage()
@@ -32,6 +78,9 @@ export async function openBrowserPreview(url: string): Promise<puppeteer.Browser
 }
 
 export async function renderPDF(rootDirPath: string, doubleSided: boolean = false, manualPrint: boolean = false, progressCallback?: (finished: 'start' | 'load' | 'render' | 'export', cancel: () => Promise<void>) => void) {
+    if (!installedBrowser)
+        throw new Error('Couldn\'t open Browser Preview, please run getBrowser() first!')
+
     const PORT = 3751
     const server = new Server((req, res) => {
         const url = new URL(req.url ?? '', `http://localhost:${PORT}`)
@@ -99,11 +148,12 @@ export async function renderPDF(rootDirPath: string, doubleSided: boolean = fals
 
     try {
         const downloadDir = join(rootDirPath, 'output')
-        console.log('starting chromium...')
+        console.log('starting chrome...')
         browser = await puppeteer.launch({
             headless: !manualPrint,
             timeout: 300_000,
             enableExtensions: false,
+            executablePath: installedBrowser.executablePath,
             downloadBehavior: {
                 policy: 'allow',
                 downloadPath: downloadDir

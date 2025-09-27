@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { openBrowserPreview, renderPDF } from './render';
+import { getBrowser, hasBrowser, openBrowserPreview, renderPDF } from './render';
 import { basename } from 'path';
 
 async function fsExists(uri: vscode.Uri): Promise<boolean> {
@@ -22,106 +22,153 @@ function getWorkspaceUri(): vscode.Uri | null {
 }
 
 export function activate(context: vscode.ExtensionContext) {
+	let setupRunning = false
+
 	async function setupDirectory(): Promise<{ workspaceUri: null, settings: null, extensions: null } | { workspaceUri: vscode.Uri, settings: Record<string, any>, extensions: { recommendations?: string[], unwantedRecommendations?: string[] } }> {
 		const workspaceUri = getWorkspaceUri()
 
 		if (!workspaceUri)
 			return { workspaceUri: null, settings: null, extensions: null }
 
-		statusItem.show()
+		if (setupRunning)
+			throw new Error('Deifa Setup is already running!')
 
-		const settingsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/settings.json')
-		const extensionsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/extensions.json')
-		const htmlSnippetsSrcUri = vscode.Uri.joinPath(context.extensionUri, 'template/custom-elements.code-snippets')
-		const htmlSnippetsDstUri = vscode.Uri.joinPath(workspaceUri, '.vscode/custom-elements.code-snippets')
-		const htmlDataSrcUri = vscode.Uri.joinPath(context.extensionUri, 'template/html.html-data.json')
-		const htmlDataDstUri = vscode.Uri.joinPath(workspaceUri, '.vscode/html.html-data.json')
+		setupRunning = true
 
-		const settings: any = {}
+		try {
+			const pbCache = vscode.Uri.joinPath(context.extensionUri, '.puppeteer-cache').fsPath
 
-		const settingsExist = await fsExists(settingsUri)
+			if (!await hasBrowser(pbCache)) {
+				const res = await vscode.window.withProgress({ title: 'Chrome', location: vscode.ProgressLocation.Notification, cancellable: false }, (progress, token) => {
+					progress.report({ increment: 0 })
+					let lastBytes = 0
+					return getBrowser(pbCache, (downloadedBytes, totalBytes) => {
+						if (downloadedBytes === totalBytes) {
+							progress.report({
+								increment: 100,
+								message: "Installing"
+							})
+						}
+						else {
+							progress.report({
+								increment: 100 * (downloadedBytes - lastBytes) / totalBytes,
+								message: `Downloading (${Math.floor(downloadedBytes / totalBytes * 100)}%)...`
+							})
+							lastBytes = downloadedBytes
+						}
+					})
+				})
 
-		if (settingsExist)
-			Object.assign(settings, await vscode.workspace.fs.readFile(settingsUri).then(buf => vscode.workspace.decode(buf).then(str => JSON.parse(str))))
+				if (res === true)
+					vscode.window.showInformationMessage('Successfully installed Chrome Browser!')
+				else if (res === false) {
+					vscode.window.showErrorMessage(`Could not install required Chrome Browser! (invalid error)`)
+					return { workspaceUri: null, settings: null, extensions: null }
+				}
+				else {
+					vscode.window.showErrorMessage(`Could not install required Chrome Browser! (${res})`)
+					return { workspaceUri: null, settings: null, extensions: null }
+				}
+			}
 
-		settings['cSpell.language'] ??= 'en,de-at,scientific-terms-us'
-		settings['cSpell.words'] ??= ['deifa']
-		settings['html.customData'] ??= ['.vscode/html.html-data.json']
+			statusItem.show()
 
-		settings['liveServer.settings.port'] ??= 5500
-		settings['liveServer.settings.showOnStatusbar'] ??= false
-		settings['liveServer.settings.NoBrowser'] ??= true
-		settings['liveServer.settings.ignoreFiles'] ??= [
-			".vscode/**",
-			"node_modules/**",
-			"**/*.scss",
-			"**/*.sass",
-			"**/*.ts"
-		]
-		settings['liveServer.settings.donotVerifyTags'] ??= true
-		settings['liveServer.settings.donotShowInfoMsg'] ??= true
+			const settingsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/settings.json')
+			const extensionsUri = vscode.Uri.joinPath(workspaceUri, '.vscode/extensions.json')
+			const htmlSnippetsSrcUri = vscode.Uri.joinPath(context.extensionUri, 'template/custom-elements.code-snippets')
+			const htmlSnippetsDstUri = vscode.Uri.joinPath(workspaceUri, '.vscode/custom-elements.code-snippets')
+			const htmlDataSrcUri = vscode.Uri.joinPath(context.extensionUri, 'template/html.html-data.json')
+			const htmlDataDstUri = vscode.Uri.joinPath(workspaceUri, '.vscode/html.html-data.json')
 
-		await vscode.workspace.fs.writeFile(settingsUri, await vscode.workspace.encode(JSON.stringify(settings, undefined, 4)))
+			const settings: any = {}
 
-		const exts: { recommendations?: string[], unwantedRecommendations?: string[] } = {
-			"recommendations": [
-				"streetsidesoftware.code-spell-checker",
-				"streetsidesoftware.code-spell-checker-austrian-german",
-				"streetsidesoftware.code-spell-checker-scientific-terms",
-				"aaron-bond.better-comments",
-				"christian-kohler.path-intellisense",
-				"tomoki1207.pdf"
+			const settingsExist = await fsExists(settingsUri)
+
+			if (settingsExist)
+				Object.assign(settings, await vscode.workspace.fs.readFile(settingsUri).then(buf => vscode.workspace.decode(buf).then(str => JSON.parse(str))))
+
+			settings['cSpell.language'] ??= 'en,de-at,scientific-terms-us'
+			settings['cSpell.words'] ??= ['deifa']
+			settings['html.customData'] ??= ['.vscode/html.html-data.json']
+
+			settings['liveServer.settings.port'] ??= 5500
+			settings['liveServer.settings.showOnStatusbar'] ??= false
+			settings['liveServer.settings.NoBrowser'] ??= true
+			settings['liveServer.settings.ignoreFiles'] ??= [
+				".vscode/**",
+				"node_modules/**",
+				"**/*.scss",
+				"**/*.sass",
+				"**/*.ts"
 			]
-		}
+			settings['liveServer.settings.donotVerifyTags'] ??= true
+			settings['liveServer.settings.donotShowInfoMsg'] ??= true
 
-		const extsExists = await fsExists(extensionsUri)
+			await vscode.workspace.fs.writeFile(settingsUri, await vscode.workspace.encode(JSON.stringify(settings, undefined, 4)))
 
-		if (extsExists) {
-			const { recommendations, unwantedRecommendations } = await vscode.workspace.fs.readFile(extensionsUri).then(buf => vscode.workspace.decode(buf).then(str => JSON.parse(str)))
-			if (recommendations) {
-				exts.recommendations ??= []
-				for (const ext of recommendations)
-					if (!exts.recommendations.includes(ext))
-						exts.recommendations.push(ext)
-			}
-			if (unwantedRecommendations) {
-				exts.unwantedRecommendations ??= []
-				for (const ext of unwantedRecommendations)
-					if (!exts.unwantedRecommendations.includes(ext))
-						exts.unwantedRecommendations.push(ext)
-			}
-		}
-
-		await vscode.workspace.fs.writeFile(extensionsUri, await vscode.workspace.encode(JSON.stringify(exts, undefined, 4)))
-
-		if (!await fsExists(htmlDataDstUri))
-			await vscode.workspace.fs.copy(htmlDataSrcUri, htmlDataDstUri)
-
-		if (!await fsExists(htmlSnippetsDstUri))
-			await vscode.workspace.fs.copy(htmlSnippetsSrcUri, htmlSnippetsDstUri)
-
-		const srcUri = vscode.Uri.joinPath(context.extensionUri, 'root-folder')
-		const dstUri = vscode.Uri.joinPath(workspaceUri, '.deifa')
-		const deifaExists = await fsExists(dstUri)
-		if (!deifaExists) {
-			await vscode.workspace.fs.copy(srcUri, dstUri, { overwrite: false })
-
-			const srcMainHtml = vscode.Uri.joinPath(context.extensionUri, 'template', 'main.html')
-			const srcMainCss = vscode.Uri.joinPath(context.extensionUri, 'template', 'main.css')
-			const dstMainHtml = vscode.Uri.joinPath(workspaceUri, 'main.html')
-			const dstMainCss = vscode.Uri.joinPath(workspaceUri, 'main.css')
-			if (!await fsExists(dstMainHtml) && !await fsExists(dstMainCss)) {
-				await vscode.workspace.fs.copy(srcMainHtml, dstMainHtml)
-				await vscode.workspace.fs.copy(srcMainCss, dstMainCss)
+			const exts: { recommendations?: string[], unwantedRecommendations?: string[] } = {
+				"recommendations": [
+					"streetsidesoftware.code-spell-checker",
+					"streetsidesoftware.code-spell-checker-austrian-german",
+					"streetsidesoftware.code-spell-checker-scientific-terms",
+					"aaron-bond.better-comments",
+					"christian-kohler.path-intellisense",
+					"tomoki1207.pdf"
+				]
 			}
 
-			await new Promise(resolve => setTimeout(resolve, 3000))
-		}
+			const extsExists = await fsExists(extensionsUri)
 
-		return {
-			workspaceUri,
-			settings,
-			extensions: exts
+			if (extsExists) {
+				const { recommendations, unwantedRecommendations } = await vscode.workspace.fs.readFile(extensionsUri).then(buf => vscode.workspace.decode(buf).then(str => JSON.parse(str)))
+				if (recommendations) {
+					exts.recommendations ??= []
+					for (const ext of recommendations)
+						if (!exts.recommendations.includes(ext))
+							exts.recommendations.push(ext)
+				}
+				if (unwantedRecommendations) {
+					exts.unwantedRecommendations ??= []
+					for (const ext of unwantedRecommendations)
+						if (!exts.unwantedRecommendations.includes(ext))
+							exts.unwantedRecommendations.push(ext)
+				}
+			}
+
+			await vscode.workspace.fs.writeFile(extensionsUri, await vscode.workspace.encode(JSON.stringify(exts, undefined, 4)))
+
+			if (!await fsExists(htmlDataDstUri))
+				await vscode.workspace.fs.copy(htmlDataSrcUri, htmlDataDstUri)
+
+			if (!await fsExists(htmlSnippetsDstUri))
+				await vscode.workspace.fs.copy(htmlSnippetsSrcUri, htmlSnippetsDstUri)
+
+			const srcUri = vscode.Uri.joinPath(context.extensionUri, 'root-folder')
+			const dstUri = vscode.Uri.joinPath(workspaceUri, '.deifa')
+			const deifaExists = await fsExists(dstUri)
+			if (!deifaExists) {
+				await vscode.workspace.fs.copy(srcUri, dstUri, { overwrite: false })
+
+				const srcMainHtml = vscode.Uri.joinPath(context.extensionUri, 'template', 'main.html')
+				const srcMainCss = vscode.Uri.joinPath(context.extensionUri, 'template', 'main.css')
+				const dstMainHtml = vscode.Uri.joinPath(workspaceUri, 'main.html')
+				const dstMainCss = vscode.Uri.joinPath(workspaceUri, 'main.css')
+				if (!await fsExists(dstMainHtml) && !await fsExists(dstMainCss)) {
+					await vscode.workspace.fs.copy(srcMainHtml, dstMainHtml)
+					await vscode.workspace.fs.copy(srcMainCss, dstMainCss)
+				}
+
+				await new Promise(resolve => setTimeout(resolve, 3000))
+			}
+
+			return {
+				workspaceUri,
+				settings,
+				extensions: exts
+			}
+
+		} finally {
+			setupRunning = false
 		}
 	}
 
@@ -273,13 +320,12 @@ export function activate(context: vscode.ExtensionContext) {
 		else
 			return
 
-
 		const double = await exportPDF(true, false)
 		if (double) {
 			await vscode.workspace.fs.rename(tempSingle, vscode.Uri.file(single.fsPath.slice(0, -4) + ' (Digital).pdf'))
 			await vscode.workspace.fs.rename(double, vscode.Uri.file(double.fsPath.slice(0, -4) + ' (Book).pdf'))
 
-			vscode.window.showInformationMessage(`Successfully exported PDF! (${basename(single.fsPath.slice(0, single.fsPath.lastIndexOf(' (')))})`)
+			vscode.window.showInformationMessage(`Successfully exported PDF! (${basename(single.fsPath.slice(0, -4))})`)
 		}
 		else
 			return

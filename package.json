@@ -75,8 +75,9 @@
     "manual-print-double": "npm run out/render.js --manual-test --book"
   },
   "dependencies": {
+    "@puppeteer/browsers": "^2.10.10",
     "mime": "^3.0.0",
-    "puppeteer": "^24.22.0"
+    "puppeteer-core": "^24.22.3"
   },
   "devDependencies": {
     "@types/mime": "^3.0.4",
