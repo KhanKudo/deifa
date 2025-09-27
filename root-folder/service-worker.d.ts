@@ -1,0 +1,1 @@
+export function handleHTML(str: string): string

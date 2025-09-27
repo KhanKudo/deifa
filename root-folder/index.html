@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=0.5, minimum-scale=0.1, maximum-scale=1.0, user-scalable=yes" />
+
+    <script>
+        if (!window.location.search.includes('no-service-worker')) {
+            navigator.serviceWorker.register('service-worker.js')
+
+            let refreshing
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (refreshing) return
+                refreshing = true
+                window.location.reload()
+            })
+        }
+        else {
+            navigator.serviceWorker.getRegistrations().then(x => x.forEach(y => y.unregister()))
+        }
+    </script>
+
+    <link rel="preload" href="fonts/DejaVuSansMono.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/LiberationSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/LiberationSerif-Bold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/LiberationSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/LiberationSerif-BoldItalic.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_AMS-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Caligraphic-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Caligraphic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Fraktur-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Fraktur-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Main-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Main-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Main-Italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Main-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Math-BoldItalic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Math-Italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_SansSerif-Bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_SansSerif-Italic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_SansSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Script-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Size1-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Size2-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Size3-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Size4-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/KaTeX_Typewriter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+
+    <!-- https://katex.org/ -->
+    <!-- https://github.com/KaTeX/KaTeX -->
+    <link rel="stylesheet" href="katex.min.css">
+    <script src="katex.min.js"></script>
+
+    <!-- https://highlightjs.org/ -->
+    <!-- https://highlightjs.org/examples -->
+    <link rel="stylesheet" href="stackoverflow-light.min.css">
+    <!-- apache arduino bash c cmake cpp css dns http ini javascript json makefile markdown matlab plaintext shell typescript xml yaml -->
+    <script src="highlight.min.js"></script>
+
+    <link rel="stylesheet" href="doc.css">
+    <script src="doc.js"></script>
+</head>
+
+<body>
+    <div id="info-box" class="hide-on-export">
+        <span>
+            <span>Zoom:</span>
+            <input type="range" id="zoom-slider" step="0.1">
+            <input type="number" id="zoom-number" step="0.1">
+        </span>
+    </div>
+
+    <base href="/">
+
+    <link rel="stylesheet" href="/main.css">
+    <script src="/main.js"></script>
+
+    <include src="/main.html"></include>
+</body>
+
+</html>

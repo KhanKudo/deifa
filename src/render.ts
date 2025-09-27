@@ -118,7 +118,7 @@ export async function renderPDF(rootDirPath: string, doubleSided: boolean = fals
         page.setDefaultNavigationTimeout(300_000)
         page.bringToFront()
 
-        await page.goto(`http://localhost:${PORT}/.deifa/index.html?no-service-worker` + (doubleSided ? '&book-print' : ''))
+        await page.goto(`http://localhost:${PORT}/.deifa/index.html?no-service-worker` + (doubleSided ? '&double-sided' : ''))
 
         progressCallback?.('load', abortExport)
 

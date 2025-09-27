@@ -1,0 +1,44 @@
+body.book-print page:nth-of-type(odd) .page-number {
+    float: right;
+}
+
+body.book-print page:nth-of-type(even) .page-number {
+    float: left;
+}
+
+body.book-print page:nth-of-type(odd) .page-topic {
+    right: 0;
+}
+
+body.book-print page:nth-of-type(even) .page-topic {
+    left: 0;
+}
+
+body:not(.book-print) page .page-number {
+    float: right;
+}
+
+body:not(.book-print) page .page-topic {
+    right: 0;
+    margin: 8mm 65pt;
+}
+
+.page-topic {
+    position: absolute;
+    font-size: 11pt;
+    /* font-weight: bold; */
+    top: 0;
+    margin: 8mm 40pt;
+}
+
+.page-topic>span {
+    margin-right: 4pt;
+}
+
+header>hr {
+    margin: 2pt 0 8pt;
+}
+
+footer>hr {
+    margin: 8pt 0 4pt;
+}

@@ -60,7 +60,6 @@ export function activate(context: vscode.ExtensionContext) {
 		]
 		settings['liveServer.settings.donotVerifyTags'] ??= true
 		settings['liveServer.settings.donotShowInfoMsg'] ??= true
-		settings['liveServer.settings.mount'] ??= [['/deifa', './.deifa']]
 
 		await vscode.workspace.fs.writeFile(settingsUri, await vscode.workspace.encode(JSON.stringify(settings, undefined, 4)))
 
@@ -103,12 +102,19 @@ export function activate(context: vscode.ExtensionContext) {
 
 		const srcUri = vscode.Uri.joinPath(context.extensionUri, 'root-folder')
 		const dstUri = vscode.Uri.joinPath(workspaceUri, '.deifa')
-		const dstExists = await fsExists(dstUri)
-		if (!dstExists) {
+		const deifaExists = await fsExists(dstUri)
+		if (!deifaExists) {
 			await vscode.workspace.fs.copy(srcUri, dstUri, { overwrite: false })
-		}
 
-		if (!dstExists) {
+			const srcMainHtml = vscode.Uri.joinPath(context.extensionUri, 'template', 'main.html')
+			const srcMainCss = vscode.Uri.joinPath(context.extensionUri, 'template', 'main.css')
+			const dstMainHtml = vscode.Uri.joinPath(workspaceUri, 'main.html')
+			const dstMainCss = vscode.Uri.joinPath(workspaceUri, 'main.css')
+			if (!await fsExists(dstMainHtml) && !await fsExists(dstMainCss)) {
+				await vscode.workspace.fs.copy(srcMainHtml, dstMainHtml)
+				await vscode.workspace.fs.copy(srcMainCss, dstMainCss)
+			}
+
 			await new Promise(resolve => setTimeout(resolve, 3000))
 		}
 
@@ -131,10 +137,10 @@ export function activate(context: vscode.ExtensionContext) {
 		deifaRunning = running
 
 		if (running) {
-			statusItem.command = 'extension.deifa.export-both-pdf'
+			statusItem.command = 'extension.deifa.print-single'
 			statusItem.name = 'Deifa PDF Export'
 			statusItem.text = '$(file-pdf) Export PDF'
-			statusItem.tooltip = 'Compiles the Document to PDF ($(file) & $(book))'
+			statusItem.tooltip = 'Compiles the Document to a Digital PDF $(output)'
 		}
 		else {
 			statusItem.command = 'extension.deifa.start'
@@ -161,7 +167,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 		vscode.commands.executeCommand('extension.liveServer.goOnline')
 
-		const browser = await openBrowserPreview(`http://${settings['liveServer.settings.host'] ?? 'localhost'}:${settings['liveServer.settings.port']}/deifa/`)
+		const browser = await openBrowserPreview(`http://${settings['liveServer.settings.host'] ?? 'localhost'}:${settings['liveServer.settings.port']}/.deifa/index.html`)
 
 		deifaStatus(true)
 
@@ -186,7 +192,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 		if (!manualPrint) {
 			return vscode.window.withProgress({
-				title: `PDF Export (${doubleSided ? 'Double-Sided' : 'Single-Sided'})`,
+				title: `PDF Export (${doubleSided ? 'Book' : 'Digital'})`,
 				cancellable: true,
 				location: vscode.ProgressLocation.Notification
 			}, (progress, token) => {
@@ -218,7 +224,7 @@ export function activate(context: vscode.ExtensionContext) {
 						})
 
 						if (res === -1) {
-							vscode.window.showInformationMessage(`PDF Export (${doubleSided ? 'Double-Sided' : 'Single-Sided'}) was cancelled!`)
+							vscode.window.showInformationMessage(`PDF Export (${doubleSided ? 'Book' : 'Digital'}) was cancelled!`)
 							resolve(null)
 							return
 						}
@@ -228,7 +234,7 @@ export function activate(context: vscode.ExtensionContext) {
 						}
 						else if (typeof res === 'string') {
 							resolve(vscode.Uri.file(res))
-							vscode.window.showInformationMessage(`Successfully exported ${doubleSided ? 'Double-Sided' : 'Single-Sided'} PDF`)
+							vscode.window.showInformationMessage(`Successfully exported ${doubleSided ? 'Book' : 'Digital'} PDF`)
 						}
 						else {
 							resolve(null)

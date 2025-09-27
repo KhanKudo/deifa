@@ -16,41 +16,46 @@
     "Other"
   ],
   "activationEvents": [
-    "workspaceContains:.deifa",
-    "workspaceContains:main.html"
+    "workspaceContains:.deifa"
   ],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "extension.deifa.start",
-        "category": "deifa",
-        "title": "Open Documentation Environment"
+        "category": "Run",
+        "title": "Start Deifa",
+        "icon": "$(open-preview)"
       },
       {
         "command": "extension.deifa.export-both-pdf",
-        "category": "deifa",
-        "title": "Compile Document to PDF"
+        "category": "Deifa",
+        "title": "Export Document as PDF (Digital & Book)",
+        "icon": "$(file-pdf)"
       },
       {
         "command": "extension.deifa.print-single",
-        "category": "deifa",
-        "title": "Compile Document to single-sided PDF"
+        "category": "Deifa",
+        "title": "Export Document as PDF (Digital)",
+        "icon": "$(file-pdf)"
       },
       {
         "command": "extension.deifa.print-double",
-        "category": "deifa",
-        "title": "Compile Document to double-sided PDF"
+        "category": "Deifa",
+        "title": "Export Document as PDF (Book)",
+        "icon": "$(file-pdf)"
       },
       {
         "command": "extension.deifa.manual-single",
-        "category": "deifa",
-        "title": "Debug Document Compiler in Single-Sided Manual Mode"
+        "category": "Debug",
+        "title": "deifa digital",
+        "icon": "$(run-view-icon)"
       },
       {
         "command": "extension.deifa.manual-double",
-        "category": "deifa",
-        "title": "Debug Document Compiler in Double-Sided Manual Mode"
+        "category": "Debug",
+        "title": "deifa book",
+        "icon": "$(run-view-icon)"
       }
     ]
   },
