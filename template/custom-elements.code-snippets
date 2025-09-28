@@ -1,7 +1,12 @@
 {
 	"Split Page": {
 		"scope": "html",
-		"prefix": ["page-split", "split-page", "break-page", "page-break"],
+		"prefix": [
+			"page-split",
+			"split-page",
+			"break-page",
+			"page-break"
+		],
 		"body": [
 			"</page>\n\n<page>$0"
 		],
@@ -41,7 +46,10 @@
 	},
 	"Table of Contents Element": {
 		"scope": "html",
-		"prefix": ["toc", "table-of-contents"],
+		"prefix": [
+			"toc",
+			"table-of-contents"
+		],
 		"body": [
 			"<table-of-contents show-depth=\"$1\">\n\t<header>$2</header>\n\t<footer>$3</footer>\n</table-of-contents>$0"
 		],
@@ -57,7 +65,11 @@
 	},
 	"Bold-Italic Tag": {
 		"scope": "html",
-		"prefix": ["bi", "bold-italic", "bolditalic"],
+		"prefix": [
+			"bi",
+			"bold-italic",
+			"bolditalic"
+		],
 		"body": [
 			"<bi>$0</bi>"
 		],
@@ -98,7 +110,7 @@
 	"Cite Book": {
 		"scope": "html",
 		"prefix": "cite-book",
-		"body": [// Author initials. Last name, Book Title, City (and state if in US), Country: Publisher, Year.
+		"body": [ // Author initials. Last name, Book Title, City (and state if in US), Country: Publisher, Year.
 			"<cite-def book>\n\t<id>$1</id>\n\t<initials>$2</initials>\n\t<last-name>$3</last-name>\n\t<title>$4</title>\n\t<city>$5</city>\n\t<country>$6</country>\n\t<publisher>$7</publisher>\n\t<year>$8</year>\n</cite-def>$0"
 		],
 		"description": "A cite tag, with the book-specific parameters pre-selected"
@@ -106,7 +118,7 @@
 	"Cite Journal": {
 		"scope": "html",
 		"prefix": "cite-journal",
-		"body": [// Author initials. Last name, “Article title,” Journal Name, vol. Volume, no. Number, pp. Page range, Month Year, DOI.
+		"body": [ // Author initials. Last name, “Article title,” Journal Name, vol. Volume, no. Number, pp. Page range, Month Year, DOI.
 			"<cite-def journal>\n\t<id>$1</id>\n\t<initials>$2</initials>\n\t<last-name>$3</last-name>\n\t<title>$4</title>\n\t<journal>$5</journal>\n\t<volume>$6</volume>\n\t<number>$7</number>\n\t<pages>$8</pages>\n\t<month>$9</month>\n\t<year>$10</year>\n\t<doi>$11</doi>\n</cite-def>$0"
 		],
 		"description": "A cite tag, with the journal-specific parameters pre-selected"
@@ -114,7 +126,7 @@
 	"Cite Website": {
 		"scope": "html",
 		"prefix": "cite-website",
-		"body": [// Author initials. Last name. “Page title.” Website Name. URL (accessed Month Day, Year).
+		"body": [ // Author initials. Last name. “Page title.” Website Name. URL (accessed Month Day, Year).
 			"<cite-def website>\n\t<id>$1</id>\n\t<name>$2</name>\n\t<url>$3</url>\n\t<access-day>$4</access-day>\n\t<access-month>$5</access-month>\n\t<access-year>$6</access-year>\n</cite-def>$0"
 		],
 		"description": "A cite tag, with the website-specific parameters pre-selected"
@@ -122,7 +134,7 @@
 	"Cite Datasheet": {
 		"scope": "html",
 		"prefix": "cite-datasheet",
-		"body": [// Company Name. “Title of datasheet”, Edition, Month Year.
+		"body": [ // Company Name. “Title of datasheet”, Edition, Month Year.
 			"<cite-def datasheet>\n\t<id>$1</id>\n\t<company>$2</company>\n\t<title>$3</title>\n\t<edition>$4</edition>\n\t<month>$5</month>\n\t<year>$6</year>\n</cite-def>$0"
 		],
 		"description": "A cite tag, with the datasheet-specific parameters pre-selected"
@@ -130,17 +142,40 @@
 	"Cite Manual": {
 		"scope": "html",
 		"prefix": "cite-manual",
-		"body": [// Author initials. Last name. “Title of manual”, Edition, Company or Institution, Month Year.
+		"body": [ // Author initials. Last name. “Title of manual”, Edition, Company or Institution, Month Year.
 			"<cite-def manual>\n\t<id>$1</id>\n\t<initials>$2</initials>\n\t<last-name>$3</last-name>\n\t<title>$4</title>\n\t<edition>$5</edition>\n\t<company>$6</company>\n\t<month>$7</month>\n\t<year>$8</year>\n</cite-def>$0"
 		],
 		"description": "A cite tag, with the manual-specific parameters pre-selected"
 	},
 	"Citations List": {
 		"scope": "html",
-		"prefix": ["cite-list", "citations-list"],
+		"prefix": [
+			"cite-list",
+			"citations-list"
+		],
 		"body": [
 			"<citations-list>\n\t<header>$1</header>\n\t<footer>$2</footer>\n</citations-list>$0"
 		],
 		"description": "A citations list element."
+	},
+	"Horizontal Inline Flex": {
+		"scope": "html",
+		"prefix": [
+			"horizontal"
+		],
+		"body": [
+			"<horizontal>\n\t$1\n</horizontal>$0"
+		],
+		"description": "An inline-flex-row element with gap of 1em"
+	},
+	"Vertical Inline Flex": {
+		"scope": "html",
+		"prefix": [
+			"vertical"
+		],
+		"body": [
+			"<vertical>\n\t$1\n</vertical>$0"
+		],
+		"description": "An inline-flex-column element with gap of 1em"
 	},
 }

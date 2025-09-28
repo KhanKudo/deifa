@@ -136,6 +136,14 @@
         {
             "name": "bi",
             "description": "A bold-italic tag, equivalent to <b><i>$0</i></b>."
+        },
+        {
+            "name": "horizontal",
+            "description": "An inline-flex-row element with gap of 1em."
+        },
+        {
+            "name": "vertical",
+            "description": "An inline-flex-column element with gap of 1em."
         }
     ]
 }

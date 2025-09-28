@@ -507,3 +507,15 @@ body {
     /* transform-origin: 50% 0;
     transform: scale(0.25); */
 }
+
+horizontal {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 1em;
+}
+
+vertical {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 1em;
+}
