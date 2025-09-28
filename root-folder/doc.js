@@ -527,12 +527,22 @@ const defaults = {
     header: null,
     footer: null,
     figcaption: '',
+    h1side: null, // can be 'left' or 'right' or null ('')
 }
 
 function handleDefaults() {
     const defaultsElem = document.querySelector('defaults')
 
     defaults.figcaption = defaultsElem?.querySelector('figcaption')?.textContent ?? 'Figure #: $'
+    if (defaultsElem?.querySelector('h1')) {
+        const h1 = defaultsElem?.querySelector('h1').textContent
+
+        if (h1 === '') {
+            defaults.h1side = null
+        }
+        else if (h1 === 'left' || h1 === 'right')
+            defaults.h1side = h1
+    }
 
     let header = defaultsElem?.querySelector('header') ?? null
     if (defaultsElem === null) {
@@ -1647,14 +1657,14 @@ function handleTableOfContents() {
             return null
         }
 
-        if (depth === 0) {
+        if (defaults.h1side && depth === 0) {
             const page = heading.closest('page')
             if (!page.hasAttribute('right') &&
                 !page.hasAttribute('left') &&
                 !page.hasAttribute('check-right') &&
                 !page.hasAttribute('check-left')
             ) {
-                page.setAttribute('right', '')
+                page.setAttribute(defaults.h1side, '')
             }
         }
 
