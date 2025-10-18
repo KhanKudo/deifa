@@ -1035,7 +1035,7 @@ function handleInsertions() {
                 pages.reverse()
 
                 let topic = null
-                pages.some(page => topic = page.querySelector(`h${level}`)?.innerHTML ?? null)
+                pages.some((page, i) => topic = Array.from(page.querySelectorAll(`h${level}`)).at(i === 0 ? 0 : -1)?.innerHTML ?? null)
 
                 if (topic === null)
                     throw new Error('No topic found in any of the previous pages!')
