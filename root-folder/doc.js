@@ -507,7 +507,7 @@ async function handleTitle() {
 
     if (titles.length === 1) {
         const text = titles[0].innerText
-        titles[0].remove()
+        document.head.appendChild(titles[0])
         await new Promise((resolve) => {
             setTimeout(() => {
                 document.title = text
