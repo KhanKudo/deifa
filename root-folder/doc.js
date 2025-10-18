@@ -980,6 +980,7 @@ const monthToShortName = [
     'Jun',
     'Jul',
     'Aug',
+    'Sep',
     'Okt',
     'Nov',
     'Dez'
@@ -994,6 +995,7 @@ const monthToLongName = [
     'Juni',
     'July',
     'August',
+    'September',
     'Oktober',
     'November',
     'Dezember'
