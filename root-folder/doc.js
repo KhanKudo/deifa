@@ -204,6 +204,21 @@ window.addEventListener('load', async () => {
         if (document.querySelectorAll('page').length === 0)
             addError('Document has no pages defined!')
 
+        // Check if pages within pages exist -> likely a <page> open-tag without matching </page> close-tag
+        const nestedPages = Array.from(document.querySelectorAll('page page'))
+        if (nestedPages.length > 0) {
+            for (const page of nestedPages) {
+                page.style.zoom = 0.25
+                page.style.margin = '0 auto'
+                page.style.filter = 'grayscale(1) brightness(0.5)'
+            }
+            const unclosedPages = Array.from(new Set(nestedPages.map(p => p.parentElement.closest('page'))))
+            if (unclosedPages.length > 1)
+                addError(`${unclosedPages.length} Pages are missing closing tags </page>!`, unclosedPages)
+            else
+                addError(`Page is missing a closing tag </page>!`, unclosedPages)
+        }
+
         const docInfoDiv = document.createElement('div')
         docInfoDiv.style.fontFamily = 'Segoe UI'
         docInfoDiv.innerHTML = docInfo
