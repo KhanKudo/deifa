@@ -1,3 +1,81 @@
+/**
+ * @typedef {{
+    model: string
+    created_at: Date
+    response: string
+    thinking?: string
+    done: boolean
+    done_reason: string
+    context: number[]
+    total_duration: number
+    load_duration: number
+    prompt_eval_count: number
+    prompt_eval_duration: number
+    eval_count: number
+    eval_duration: number
+    logprobs?: any[]
+  }} GenerateResponse
+*/
+ 
+/**
+ * @typedef {{
+    numa: boolean
+    num_ctx: number
+    num_batch: number
+    num_gpu: number
+    main_gpu: number
+    low_vram: boolean
+    f16_kv: boolean
+    logits_all: boolean
+    vocab_only: boolean
+    use_mmap: boolean
+    use_mlock: boolean
+    embedding_only: boolean
+    num_thread: number
+    // Runtime options
+    num_keep: number
+    seed: number
+    num_predict: number
+    top_k: number
+    top_p: number
+    tfs_z: number
+    typical_p: number
+    repeat_last_n: number
+    temperature: number
+    repeat_penalty: number
+    presence_penalty: number
+    frequency_penalty: number
+    mirostat: number
+    mirostat_tau: number
+    mirostat_eta: number
+    penalize_newline: boolean
+    stop: string[]
+  }} Options
+*/
+ 
+/**
+ * @typedef {{
+    model: string
+    prompt: string
+    suffix?: string
+    system?: string
+    template?: string
+    context?: number[]
+    stream?: boolean
+    raw?: boolean
+    format?: string | object
+    images?: Uint8Array[] | string[]
+    keep_alive?: string | number // a number (seconds) or a string with a duration unit suffix ("300ms", "1.5h", "2h45m", etc)
+    think?: boolean | 'high' | 'medium' | 'low'
+    logprobs?: boolean
+    top_logprobs?: number
+    options?: Partial<Options>
+  }} GenerateRequest
+*/
+
+/** @type{(request: GenerateRequest)=>(Promise<GenerateResponse | AbortableAsyncIterator<GenerateResponse>>)} */
+var ollamaGenerate = window.ollama.generate.bind(window.ollama)
+
 const isDownloadWordStats = window.location.search.includes('download-word-stats')
 
 const isPrint = window.location.search.includes('no-service-worker')
@@ -1953,6 +2031,59 @@ window.addEventListener('doc-ready', () => {
     document.getElementById('zoom-number').max = zoomMax
     document.getElementById('zoom-number').addEventListener('change', e => {
         setZoom(e.target.valueAsNumber)
+    })
+    
+    document.getElementById('ai-check').addEventListener('click', async e=>{
+      const btn = document.getElementById('ai-check')
+      
+      if(btn.hasAttribute('disabled'))
+        return alert('AI check is already running!')
+      btn.setAttribute('disabled','')
+      
+      try{
+        const issues = new Map()
+        
+        for(const page of document.querySelectorAll('page')){
+          const ps = Array.from(page.querySelectorAll('p')).join('\n\n')
+          
+          /** @type {GenerateResponse} */
+          const res = await ollamaGenerate({
+            model: 'gemma3:1b',
+            prompt: ps,
+            format:'json',
+            system: `
+            Your task is to analyze the provided paragraphs and report in a json ({"errors":['tover -> tower', 'houze -> house', 'I are cold -> I am cold']}) any spelling, grammar or otherwise linguistic mistakes you can find.
+            `
+          })
+          
+          console.log(res.response)
+          
+          const json = JSON.parse(res.response)
+          if(json.length)
+            issues.set(page,json)
+        }
+        
+        for(const page in issues){
+          const div = document.createElement('div')
+          div.className='page-info'
+          div.style.border='2px solid red'
+          div.style.padding='1em'
+          div.style.margin='1em'
+          div.innerHTML = `
+            <ul>
+              ${issues.get(page).map(com=>`<li>${com}</li>`)}
+            </ul>
+            `
+          page.appendChild(div)
+        }
+      }
+      catch (err){
+        alert('AI Check failed! See logs')
+        console.error(err)
+      }
+      finally { 
+        btn.removeAttribute('disabled')
+      }
     })
 
     doubleSidedView = sessionStorage.getItem('double-sided') === 'true'

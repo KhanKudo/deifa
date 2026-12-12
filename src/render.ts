@@ -5,6 +5,9 @@ import path, { join } from 'path'
 import * as puppeteer from 'puppeteer-core'
 import * as pb from '@puppeteer/browsers'
 import { handleHTML } from '../root-folder/service-worker'
+import { ChildProcess, execSync, spawn } from 'child_process'
+
+let subOllama: null | ChildProcess = null
 
 let installedBrowser: pb.InstalledBrowser | null = null
 
@@ -64,7 +67,15 @@ export async function openBrowserPreview(url: string): Promise<puppeteer.Browser
         ],
         ignoreDefaultArgs: ['--enable-automation'],
     })
-
+    
+    if(!subOllama){
+      if(execSync('which ollama').toString().startsWith('/')){
+        subOllama = spawn('ollama serve',{windowsHide:true, shell:true, detached:false, stdio:'ignore'})
+      }
+      else{
+        console.warn('ollama is not installed on the system!')
+      }
+    }
     // const page = (await browser.pages())?.[0] ?? await browser.newPage()
     // page.setDefaultTimeout(300_000)
     // page.setDefaultNavigationTimeout(300_000)
@@ -76,6 +87,9 @@ export async function openBrowserPreview(url: string): Promise<puppeteer.Browser
 
     return browser
 }
+
+process.on('SIGINT',()=>subOllama?.kill())
+process.on('SIGTERM',()=>subOllama?.kill())
 
 export async function renderPDF(rootDirPath: string, doubleSided: boolean = false, manualPrint: boolean = false, progressCallback?: (finished: 'start' | 'load' | 'render' | 'export', cancel: () => Promise<void>) => void) {
     if (!installedBrowser)
