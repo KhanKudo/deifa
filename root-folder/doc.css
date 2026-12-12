@@ -405,13 +405,15 @@ cite-def {
     display: flex;
 }
 
-.figure-list figcaption>.counter {
+.figure-list figcaption>.section,
+.figure-list figcaption>.counter,
+.figure-list figcaption>.caption {
     margin-left: 2pt;
+    margin-right: 2pt;
 }
 
 .figure-list figcaption>.caption {
     display: block;
-    margin-left: 2pt;
 }
 
 page .page-info {

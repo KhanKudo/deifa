@@ -780,6 +780,14 @@ function handleCitations() {
     }
 
     const citations = document.querySelectorAll('cite')
+
+    if (citations.length === 0) {
+        if (citationsList.length === 1)
+            citationsList[0].remove()
+
+        return []
+    }
+
     const defTags = Array.from(document.querySelectorAll('cite-def'))
 
     if (citationsList.length === 0 && (citations.length > 0 || defTags.length > 0))
@@ -1002,7 +1010,7 @@ const monthToShortName = [
 ]
 
 const monthToLongName = [
-    'Januar',
+    'Jänner',
     'Februar',
     'März',
     'April',
@@ -1935,18 +1943,14 @@ function checkForTableOfContentsHeadingOverflow() {
 
 const zoomMin = 0.1
 const zoomMax = 5
+let pageZoom = 1
 
 window.addEventListener('doc-ready', () => {
     if (isPrint)
         return
 
-    document.getElementById('zoom-slider').min = zoomMin
-    document.getElementById('zoom-slider').max = zoomMax
     document.getElementById('zoom-number').min = zoomMin
     document.getElementById('zoom-number').max = zoomMax
-    document.getElementById('zoom-slider').addEventListener('input', e => {
-        setZoom(e.target.valueAsNumber)
-    })
     document.getElementById('zoom-number').addEventListener('change', e => {
         setZoom(e.target.valueAsNumber)
     })
@@ -2000,7 +2004,7 @@ window.addEventListener('keydown', e => {
     }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
         e.preventDefault()
-        window.scrollBy(0, (e.key === 'ArrowUp' ? -1 : 1) * document.querySelector('page:nth-of-type(2)').getBoundingClientRect().height / 5)
+        window.scrollBy(0, pageZoom * (e.key === 'ArrowUp' ? -1 : 1) * document.querySelector('page:nth-of-type(2)').getBoundingClientRect().height / 5)
         // window.scrollBy({
         //     behavior: 'smooth',
         //     top: (e.key === 'ArrowUp' ? -1 : 1) * document.querySelector('page:nth-of-type(2)').getBoundingClientRect().height / 4
@@ -2041,8 +2045,6 @@ window.addEventListener('keydown', e => {
     document.querySelector(`page:nth-of-type(${parseInt(typingValue) > pageCount ? (pageCount + offset) : parseInt(typingValue) < 1 ? '1' : parseInt(typingValue) + offset})`)?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'start' })
 })
 
-let pageZoom = 1
-
 /**
  *
  * @param {number} level 0.1 - 5
@@ -2052,11 +2054,6 @@ function setZoom(level = 1) {
         return
 
     const zoom = parseFloat(Math.max(zoomMin, Math.min(zoomMax, level)).toPrecision(2))
-
-    /** @type {HTMLInputElement} */
-    const slider = document.getElementById('zoom-slider')
-    if (slider.valueAsNumber !== zoom)
-        slider.valueAsNumber = zoom
 
     /** @type {HTMLInputElement} */
     const number = document.getElementById('zoom-number')
